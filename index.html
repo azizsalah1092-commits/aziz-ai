@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إيضاح AI — أنشئ فيديو وصورة من الوصف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F3F8;--panel:#FFFFFF;--ink:#171C3D;--muted:#566083;--line:#D3D9E8;--field:#F1F3F8;
+  --brand:#2B3A9C;--brand-ink:#FFFFFF;--mark:#F7D94C;--mark-ink:#171C3D;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0C1029;--panel:#151A40;--ink:#E9EDFB;--muted:#A0AAD3;--line:#2A3363;--field:#0C1029;--brand:#8FA0FF;--brand-ink:#0C1029;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0C1029;--panel:#151A40;--ink:#E9EDFB;--muted:#A0AAD3;--line:#2A3363;--field:#0C1029;--brand:#8FA0FF;--brand-ink:#0C1029;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;line-height:1.7;font-size:16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{font-family:"Reem Kufi",Tahoma,sans-serif;font-weight:700;font-size:25px}
+.logo .ltr{background:var(--mark);color:var(--mark-ink);padding:0 8px;border-radius:6px;font-size:19px;margin-inline-start:6px}
+.tag{color:var(--muted);font-size:14px}
+.app{display:grid;gap:16px;padding-bottom:28px}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+label,.lab{display:block;font-weight:600;font-size:14px;margin:16px 0 8px}
+.lab:first-child{margin-top:0}
+textarea{width:100%;min-height:110px;resize:vertical;background:var(--field);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+textarea:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.mode{display:flex;gap:6px;background:var(--field);padding:5px;border-radius:999px}
+.mode button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:8px;border-radius:999px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.val{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.go{width:100%;margin-top:20px;border:0;background:var(--mark);color:var(--mark-ink);font:inherit;font-weight:700;font-size:18px;padding:13px;border-radius:12px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:progress}
+.stagebox{display:flex;align-items:center;justify-content:center;background:var(--field);border-radius:12px;min-height:300px;padding:14px}
+.stage{position:relative;overflow:hidden;border-radius:10px;width:100%;max-width:560px;aspect-ratio:16/9;background:#0C1029;transition:aspect-ratio .2s}
+.stage.r916{max-width:230px;aspect-ratio:9/16}.stage.r11{max-width:340px;aspect-ratio:1/1}
+.scene{position:absolute;inset:-30%;transform-origin:center}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#A0AAD3;padding:20px;font-size:15px}
+.bar{position:absolute;inset-inline:0;bottom:0;height:5px;background:rgba(255,255,255,.15)}
+.bar i{display:block;height:100%;width:0;background:var(--mark)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}
+.hist{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.hist button{flex:0 0 120px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:6px;font:inherit;font-size:12px;text-align:start;cursor:pointer}
+.hist .th{height:62px;border-radius:6px;margin-bottom:5px}
+.hist span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+@media(min-width:900px){.app{grid-template-columns:380px 1fr;align-items:start}.full{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.stage{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">إيضاح<span class="ltr">AI</span></div>
+    <div class="tag">من الوصف إلى فيديو وصورة</div>
+  </header>
+
+  <div class="app">
+    <div class="panel">
+      <div class="lab">نوع الناتج</div>
+      <div class="mode" role="group" aria-label="نوع الناتج">
+        <button type="button" id="mVideo" aria-pressed="true">فيديو</button>
+        <button type="button" id="mImage" aria-pressed="false">صورة</button>
+      </div>
+
+      <label for="prompt">الوصف</label>
+      <textarea id="prompt" placeholder="مثال: سيارة قديمة تسير في صحراء عند الغروب، غبار ذهبي في الهواء"></textarea>
+
+      <div class="lab">حركة الكاميرا</div>
+      <div class="row" id="moves" role="group" aria-label="حركة الكاميرا"></div>
+
+      <label for="power">شدّة الحركة</label>
+      <input type="range" id="power" min="1" max="10" value="5">
+      <div class="val"><span>خفيفة</span><span id="pv">5</span><span>قوية</span></div>
+
+      <div id="durBox">
+        <label for="dur">المدّة</label>
+        <input type="range" id="dur" min="3" max="10" value="5">
+        <div class="val"><span>٣ ثوانٍ</span><span id="dv">5 ثوانٍ</span><span>١٠ ثوانٍ</span></div>
+      </div>
+
+      <div class="lab">أبعاد الإطار</div>
+      <div class="row" id="ratios" role="group" aria-label="أبعاد الإطار"></div>
+
+      <button type="button" class="go" id="go">أنشئ</button>
+    </div>
+
+    <div class="panel">
+      <div class="stagebox">
+        <div class="stage" id="stage">
+          <div class="empty" id="empty">اكتب وصفًا، واختر حركة الكاميرا، ثم اضغط «أنشئ».</div>
+          <div class="bar"><i id="fill"></i></div>
+        </div>
+      </div>
+      <div class="meta"><span id="info">لا يوجد ناتج بعد</span><button type="button" class="chip" id="replay" hidden>أعد التشغيل</button></div>
+      <p class="note">هذه معاينة تجريبية تُظهر أثر حركة الكاميرا. لتوليد فيديو حقيقي يجب ربط الواجهة بنموذج توليد.</p>
+    </div>
+
+    <div class="panel full">
+      <div class="lab">أعمالك في هذه الجلسة</div>
+      <div class="hist" id="hist"><span class="tag">ستظهر هنا النتائج التي تنشئها.</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var MOVES=[["zin","تقريب"],["zout","تبعيد"],["right","يمينًا"],["left","يسارًا"],["up","إمالة للأعلى"],["orbit","دوران"],["none","ثابتة"]];
+var RATIOS=[["r169","16:9"],["r916","9:16"],["r11","1:1"]];
+var st={mode:"video",move:"zin",ratio:"r169"},items=[],cur=null,anim=null;
+var $=function(i){return document.getElementById(i)};
+
+function chips(box,list,key){
+  list.forEach(function(p){
+    var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=p[1];b.dataset.v=p[0];
+    b.setAttribute("aria-pressed",st[key]===p[0]?"true":"false");
+    b.onclick=function(){st[key]=p[0];[].forEach.call(box.children,function(c){c.setAttribute("aria-pressed",c.dataset.v===p[0]?"true":"false")});if(key==="ratio")$("stage").className="stage "+(p[0]==="r169"?"":p[0])};
+    box.appendChild(b)});
+}
+chips($("moves"),MOVES,"move");chips($("ratios"),RATIOS,"ratio");
+
+function setMode(m){st.mode=m;$("mVideo").setAttribute("aria-pressed",m==="video");$("mImage").setAttribute("aria-pressed",m==="image");$("durBox").style.display=m==="video"?"":"none"}
+$("mVideo").onclick=function(){setMode("video")};$("mImage").onclick=function(){setMode("image")};
+$("power").oninput=function(){$("pv").textContent=this.value};
+$("dur").oninput=function(){$("dv").textContent=this.value+" ثوانٍ"};
+
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function scene(text){
+  var h=hash(text),a=h%360,b=(a+70+h%90)%360,c=(a+200)%360;
+  var bg="radial-gradient(circle at "+(20+h%30)+"% "+(25+h%20)+"%,hsl("+b+" 85% 62%) 0,transparent 22%),"+
+   "radial-gradient(circle at "+(65+h%20)+"% "+(60+h%25)+"%,hsl("+c+" 70% 55%) 0,transparent 30%),"+
+   "radial-gradient(circle at 50% 50%,hsl("+a+" 60% 38%) 0,hsl("+(a+20)%360+" 55% 14%) 75%)";
+  return bg;
+}
+function frames(move,p){
+  var k=p/10;
+  var m={zin:[["scale(1)"],["scale("+(1+k*.6)+")"]],zout:[["scale("+(1+k*.6)+")"],["scale(1)"]],
+   right:[["translateX(0)"],["translateX("+(-k*14)+"%)"]],left:[["translateX(0)"],["translateX("+(k*14)+"%)"]],
+   up:[["translateY(0)"],["translateY("+(k*14)+"%)"]],orbit:[["rotate(0)"],["rotate("+(k*28)+"deg)"]],none:[["none"],["none"]]}[move];
+  return [{transform:m[0][0]},{transform:m[1][0]}];
+}
+function show(it){
+  cur=it;$("empty").style.display="none";
+  var old=$("stage").querySelector(".scene");if(old)old.remove();
+  var s=document.createElement("div");s.className="scene";s.style.background=it.bg;$("stage").insertBefore(s,$("fill").parentNode);
+  $("stage").className="stage "+(it.ratio==="r169"?"":it.ratio);
+  if(anim)anim.cancel();
+  var f=frames(it.move,it.power);
+  if(it.mode==="video"){anim=s.animate(f,{duration:it.dur*1000,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});$("replay").hidden=false}
+  else{s.style.transform=f[1].transform;$("replay").hidden=true}
+  var mv=MOVES.filter(function(m){return m[0]===it.move})[0][1];
+  $("info").textContent=(it.mode==="video"?"فيديو · "+it.dur+" ثوانٍ":"صورة")+" · "+mv+" · شدّة "+it.power;
+}
+$("replay").onclick=function(){if(cur)show(cur)};
+
+function addHist(it){
+  items.unshift(it);var box=$("hist");box.innerHTML="";
+  items.forEach(function(x){
+    var b=document.createElement("button");b.type="button";
+    var t=document.createElement("div");t.className="th";t.style.background=x.bg;
+    var sp=document.createElement("span");sp.textContent=x.text;
+    b.appendChild(t);b.appendChild(sp);b.onclick=function(){show(x)};box.appendChild(b)});
+}
+$("go").onclick=function(){
+  var text=$("prompt").value.trim();
+  if(!text){$("prompt").focus();$("info").textContent="اكتب وصفًا أولًا.";return}
+  var btn=this,fill=$("fill");btn.disabled=true;btn.textContent="جارٍ الإنشاء…";fill.style.transition="none";fill.style.width="0";
+  requestAnimationFrame(function(){fill.style.transition="width 1.8s linear";fill.style.width="100%"});
+  setTimeout(function(){
+    var it={text:text,mode:st.mode,move:st.move,ratio:st.ratio,power:+$("power").value,dur:+$("dur").value,bg:scene(text)};
+    addHist(it);show(it);fill.style.transition="none";fill.style.width="0";btn.disabled=false;btn.textContent="أنشئ";
+  },1900);
+};
+</script>
+</body>
+</html>
